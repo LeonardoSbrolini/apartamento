@@ -46,6 +46,8 @@ export interface Room {
   id: string;
   name: string;
   area: number;
+  /** medidas da planta (largura x profundidade) */
+  dims?: string;
   floor: FloorKind;
   rects: Rect[];
   /** posição do rótulo e alvo da câmera */
@@ -156,6 +158,7 @@ export const walls: Wall[] = [
 export const rooms: Room[] = [
   {
     id: "sala",
+    dims: "3,90 × 4,35",
     name: "Sala",
     area: 15.8,
     floor: "wood",
@@ -168,6 +171,7 @@ export const rooms: Room[] = [
   },
   {
     id: "cozinha",
+    dims: "1,65 × 2,30",
     name: "Cozinha",
     area: 3.8,
     floor: "porcelain",
@@ -177,6 +181,7 @@ export const rooms: Room[] = [
   },
   {
     id: "as",
+    dims: "1,65 × 1,50",
     name: "Área de serviço",
     area: 2.5,
     floor: "porcelain",
@@ -186,6 +191,7 @@ export const rooms: Room[] = [
   },
   {
     id: "quarto1",
+    dims: "3,75 × 2,55",
     name: "Quarto 1",
     area: 9.6,
     floor: "wood",
@@ -195,6 +201,7 @@ export const rooms: Room[] = [
   },
   {
     id: "quarto2",
+    dims: "2,40 × 3,00",
     name: "Quarto 2",
     area: 7.2,
     floor: "wood",
@@ -204,6 +211,7 @@ export const rooms: Room[] = [
   },
   {
     id: "banho",
+    dims: "1,25 × 2,40",
     name: "Banho",
     area: 3.0,
     floor: "tile",
@@ -213,6 +221,7 @@ export const rooms: Room[] = [
   },
   {
     id: "circulacao",
+    dims: "1,05 × 0,90",
     name: "Circulação",
     area: 0.95,
     floor: "wood",
@@ -231,19 +240,19 @@ export const CENTER: [number, number] = [
 /** Móveis grandes que bloqueiam o caminhar (além das paredes). */
 export const furnitureColliders: Rect[] = [
   // quarto 1
-  { x0: 0.75, x1: 2.25, z0: 4.65, z1: 6.65 },
-  { x0: 3.1, x1: 3.75, z0: 5.0, z1: 6.65 },
+  { x0: 0.71, x1: 2.13, z0: 4.68, z1: 6.65 },
+  { x0: 3.14, x1: 3.75, z0: 5.06, z1: 6.65 },
   // quarto 2
-  { x0: 3.3, x1: 4.7, z0: 0, z1: 2.3 },
+  { x0: 3.2, x1: 5.2, z0: 0, z1: 1.05 },
+  { x0: 4.7, x1: 5.2, z0: 1.1, z1: 2.0 },
   { x0: 3.85, x1: 5.2, z0: 2.4, z1: 3.0 },
-  { x0: 4.65, x1: 5.2, z0: 0.9, z1: 1.9 },
   // banho
   { x0: 1.45, x1: 2.7, z0: 1.6, z1: 2.5 },
-  { x0: 1.45, x1: 1.95, z0: 2.7, z1: 3.95 },
+  { x0: 1.45, x1: 1.95, z0: 2.7, z1: 3.9 },
   // sala
-  { x0: 6.95, x1: 7.75, z0: 2.45, z1: 4.45 },
-  { x0: 5.35, x1: 5.8, z0: 2.3, z1: 3.55 },
-  { x0: 4.45, x1: 5.45, z0: 4.65, z1: 6.15 },
+  { x0: 6.86, x1: 7.75, z0: 2.42, z1: 4.42 },
+  { x0: 5.35, x1: 5.75, z0: 2.27, z1: 3.6 },
+  { x0: 4.6, x1: 5.4, z0: 4.8, z1: 6.0 },
   // cozinha
   { x0: 8.85, x1: 9.5, z0: 3.4, z1: 6.1 },
   { x0: 7.85, x1: 9.5, z0: 2.3, z1: 2.95 },

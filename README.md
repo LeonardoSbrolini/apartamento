@@ -15,8 +15,10 @@ Build de produção: `npm run build && npm start`.
 
 ## O que dá para fazer
 
-- **Maquete 3D**: girar (arrastar), aproximar (rolar), mover (botão direito). As paredes começam
-  cortadas a 1,15 m para enxergar dentro; o botão *Paredes inteiras* mostra o pé-direito completo.
+- **Vistas**: *Perspectiva*, *Isométrica* e *De cima* (3D, girar arrastando, aproximar rolando, mover
+  com o botão direito) e *Planta baixa* (vista ortográfica de cima, com paredes cortadas em preto e o
+  nome, as medidas e a área de cada ambiente). Nas vistas 3D as paredes começam cortadas a 1,15 m; o
+  botão *Paredes inteiras* mostra o pé-direito completo.
 - **Caminhar**: visão em primeira pessoa a 1,60 m. Clique na cena para olhar com o mouse,
   `W A S D` ou setas para andar, `Shift` para correr, `Esc` para soltar o mouse. Paredes e móveis
   grandes têm colisão. No celular: arraste para olhar e use os botões na tela.
@@ -32,11 +34,14 @@ Build de produção: `npm run build && npm start`.
 | `src/components/three/Architecture.tsx` | Gera paredes com vãos, pisos, soleiras, caixilhos, portas e forro a partir de `plan.ts`. |
 | `src/components/three/Furniture.tsx` | Todos os móveis e a decoração de cada ambiente. |
 | `src/components/three/textures.ts` | Texturas procedurais (madeira, porcelanato, azulejo, tapetes). |
+| `src/components/three/materials.ts` | Materiais PBR compartilhados (tecido, madeira, metal, cerâmica, vidro, pedra). |
 | `src/components/three/Scene.tsx` | Canvas, luzes, câmera orbital e modo caminhar. |
 | `src/components/Viewer.tsx` | Interface (Tailwind). |
 
-Os móveis são modelados com formas simples em código, sem arquivos externos, então o projeto
-funciona offline e é leve.
+Os móveis são modelados em código (cantos arredondados, peças torneadas, folhas de plantas) com
+materiais PBR: tecido com brilho de fibra, madeira com veio, cerâmica, metal, vidro e pedra. A cena
+usa oclusão ambiente (N8AO) e antisserrilhado (SMAA). Não há arquivos 3D externos, então o projeto
+funciona offline e é leve. As medidas dos móveis seguem as desenhadas na planta.
 
 ## Medidas e suposições
 

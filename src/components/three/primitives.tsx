@@ -1,8 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { RoundedBox } from "@react-three/drei";
+import { useMemo, type ReactNode } from "react";
+import * as THREE from "three";
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 
 export interface BoxProps {
   /** centro */
@@ -17,6 +19,7 @@ export interface BoxProps {
   opacity?: number;
   emissive?: string;
   emissiveIntensity?: number;
+  mat?: THREE.Material;
 }
 
 export function Box({
@@ -30,20 +33,54 @@ export function Box({
   opacity,
   emissive,
   emissiveIntensity = 1,
+  mat,
 }: BoxProps) {
   return (
-    <mesh position={p} rotation={rot} castShadow={shadow} receiveShadow>
+    <mesh position={p} rotation={rot} castShadow={shadow} receiveShadow material={mat}>
       <boxGeometry args={s} />
-      <meshStandardMaterial
-        color={c}
-        roughness={r}
-        metalness={m}
-        transparent={opacity !== undefined}
-        opacity={opacity ?? 1}
-        emissive={emissive ?? "#000000"}
-        emissiveIntensity={emissive ? emissiveIntensity : 0}
-      />
+      {!mat && (
+        <meshStandardMaterial
+          color={c}
+          roughness={r}
+          metalness={m}
+          transparent={opacity !== undefined}
+          opacity={opacity ?? 1}
+          emissive={emissive ?? "#000000"}
+          emissiveIntensity={emissive ? emissiveIntensity : 0}
+        />
+      )}
     </mesh>
+  );
+}
+
+/** Caixa com cantos arredondados (estofados, marcenaria, eletrodomésticos). */
+export function RBox({
+  p,
+  s,
+  mat,
+  r = 0.02,
+  rot,
+  shadow = true,
+}: {
+  p: V3;
+  s: V3;
+  mat: THREE.Material;
+  r?: number;
+  rot?: V3;
+  shadow?: boolean;
+}) {
+  const radius = Math.min(r, Math.min(...s) / 2 - 0.0005);
+  return (
+    <RoundedBox
+      args={s}
+      radius={Math.max(radius, 0.0005)}
+      smoothness={3}
+      position={p}
+      rotation={rot}
+      castShadow={shadow}
+      receiveShadow
+      material={mat}
+    />
   );
 }
 
@@ -59,6 +96,9 @@ export function Cyl({
   rot,
   emissive,
   emissiveIntensity = 1,
+  mat,
+  open = false,
+  shadow = true,
 }: {
   p: V3;
   rt: number;
@@ -71,17 +111,22 @@ export function Cyl({
   rot?: V3;
   emissive?: string;
   emissiveIntensity?: number;
+  mat?: THREE.Material;
+  open?: boolean;
+  shadow?: boolean;
 }) {
   return (
-    <mesh position={p} rotation={rot} castShadow receiveShadow>
-      <cylinderGeometry args={[rt, rb ?? rt, h, seg]} />
-      <meshStandardMaterial
-        color={c}
-        roughness={r}
-        metalness={m}
-        emissive={emissive ?? "#000000"}
-        emissiveIntensity={emissive ? emissiveIntensity : 0}
-      />
+    <mesh position={p} rotation={rot} castShadow={shadow} receiveShadow material={mat}>
+      <cylinderGeometry args={[rt, rb ?? rt, h, seg, 1, open]} />
+      {!mat && (
+        <meshStandardMaterial
+          color={c}
+          roughness={r}
+          metalness={m}
+          emissive={emissive ?? "#000000"}
+          emissiveIntensity={emissive ? emissiveIntensity : 0}
+        />
+      )}
     </mesh>
   );
 }
@@ -92,19 +137,65 @@ export function Sphere({
   c = "#ffffff",
   r = 0.8,
   scale,
+  mat,
 }: {
   p: V3;
   rad: number;
   c?: string;
   r?: number;
   scale?: V3;
+  mat?: THREE.Material;
 }) {
   return (
-    <mesh position={p} scale={scale} castShadow receiveShadow>
-      <sphereGeometry args={[rad, 20, 14]} />
-      <meshStandardMaterial color={c} roughness={r} />
+    <mesh position={p} scale={scale} castShadow receiveShadow material={mat}>
+      <sphereGeometry args={[rad, 24, 16]} />
+      {!mat && <meshStandardMaterial color={c} roughness={r} />}
     </mesh>
   );
+}
+
+export function Torus({
+  p,
+  R,
+  t,
+  mat,
+  arc = Math.PI * 2,
+  rot,
+}: {
+  p: V3;
+  R: number;
+  t: number;
+  mat: THREE.Material;
+  arc?: number;
+  rot?: V3;
+}) {
+  return (
+    <mesh position={p} rotation={rot} castShadow receiveShadow material={mat}>
+      <torusGeometry args={[R, t, 12, 36, arc]} />
+    </mesh>
+  );
+}
+
+/** Peça torneada: lista de pontos [raio, altura] girada em torno do eixo Y. */
+export function Lathe({
+  p,
+  pts,
+  mat,
+  seg = 40,
+  scale,
+}: {
+  p: V3;
+  pts: [number, number][];
+  mat: THREE.Material;
+  seg?: number;
+  scale?: V3;
+}) {
+  const key = JSON.stringify(pts);
+  const geo = useMemo(
+    () => new THREE.LatheGeometry((JSON.parse(key) as [number, number][]).map(([x, y]) => new THREE.Vector2(x, y)), seg),
+    [key, seg],
+  );
+  return <mesh position={p} scale={scale} geometry={geo} material={mat} castShadow receiveShadow />;
 }
 
 /** Grupo posicionado no piso (x, z) e girado em graus no eixo Y. */

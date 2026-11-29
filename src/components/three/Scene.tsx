@@ -1,15 +1,16 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { CameraControls, Environment, Html, Lightformer } from "@react-three/drei";
+import { CameraControls, Environment, Html, Lightformer, MapControls, OrthographicCamera } from "@react-three/drei";
+import { EffectComposer, N8AO, SMAA } from "@react-three/postprocessing";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { buildColliders, collides } from "@/lib/collision";
 import { CEILING, CENTER, rooms } from "@/lib/plan";
 import { Architecture } from "./Architecture";
-import { CutContext, Furniture, roomLights } from "./Furniture";
+import { CutContext, Furniture, NightContext, roomLights } from "./Furniture";
 
-export type Mode = "orbit" | "walk";
+export type Mode = "perspectiva" | "isometrica" | "cima" | "planta" | "caminhar";
 
 /** Entrada dos botões de toque (modo caminhar no celular). */
 export const walkInput = { forward: 0, turn: 0 };
@@ -24,15 +25,16 @@ export interface SceneProps {
 
 const EYE = 1.6;
 const CUT_HEIGHT = 1.15;
+const PLAN_CUT = 1.2;
 
-function Lights({ night }: { night: boolean }) {
+function Lights({ night, plan }: { night: boolean; plan: boolean }) {
   const [cx, cz] = CENTER;
   return (
     <>
       <hemisphereLight args={[night ? "#33405c" : "#e6eef5", night ? "#1a1612" : "#b9a58f", night ? 0.25 : 1.1]} />
       <ambientLight intensity={night ? 0.06 : 0.25} />
       <directionalLight
-        position={[cx + 7, 12, cz - 6]}
+        position={plan ? [cx + 2, 14, cz - 1.5] : [cx + 7, 12, cz - 6]}
         target-position={[cx, 0, cz]}
         intensity={night ? 0.25 : 2.6}
         color={night ? "#8aa0c8" : "#fff4e2"}
@@ -55,13 +57,19 @@ function Lights({ night }: { night: boolean }) {
   );
 }
 
-function OrbitRig({ focus }: { focus: SceneProps["focus"] }) {
+const PRESETS: Record<"perspectiva" | "isometrica" | "cima", (cx: number, cz: number) => [number, number, number, number, number, number]> = {
+  perspectiva: (cx, cz) => [cx + 3, 11, cz + 10, cx, 0, cz],
+  isometrica: (cx, cz) => [cx + 9.5, 10.5, cz + 9.5, cx, 0, cz],
+  cima: (cx, cz) => [cx, 16, cz + 0.001, cx, 0, cz],
+};
+
+function OrbitRig({ view, focus }: { view: "perspectiva" | "isometrica" | "cima"; focus: SceneProps["focus"] }) {
   const ref = useRef<CameraControls>(null);
   const [cx, cz] = CENTER;
 
   useEffect(() => {
-    ref.current?.setLookAt(cx + 3, 11, cz + 10, cx, 0, cz, false);
-  }, [cx, cz]);
+    ref.current?.setLookAt(...PRESETS[view](cx, cz), true);
+  }, [view, cx, cz]);
 
   useEffect(() => {
     if (!focus || !ref.current) return;
@@ -80,6 +88,37 @@ function OrbitRig({ focus }: { focus: SceneProps["focus"] }) {
       maxPolarAngle={Math.PI / 2 - 0.05}
       smoothTime={0.35}
     />
+  );
+}
+
+/** Planta baixa: câmera ortográfica olhando de cima, só arrastar e aproximar. */
+function PlanRig({ focus }: { focus: SceneProps["focus"] }) {
+  const [cx, cz] = CENTER;
+  const size = useThree((s) => s.size);
+  // no desktop, desconta o painel lateral para centralizar a planta no espaço livre
+  const side = size.width > 900 ? 360 : 0;
+  const zoom = Math.min((size.width - side) / 11, size.height / 8.2);
+  const ox = cx - side / 2 / zoom;
+  const controls = useRef<React.ComponentRef<typeof MapControls>>(null);
+  const cam = useRef<THREE.OrthographicCamera>(null);
+
+  useEffect(() => {
+    if (!focus || !controls.current || !cam.current) return;
+    const room = rooms.find((r) => r.id === focus.id);
+    if (!room) return;
+    const [x, z] = room.label;
+    controls.current.target.set(x, 0, z);
+    cam.current.position.set(x, 30, z + 0.001);
+    cam.current.zoom = zoom * 1.8;
+    cam.current.updateProjectionMatrix();
+    controls.current.update();
+  }, [focus, zoom]);
+
+  return (
+    <>
+      <OrthographicCamera ref={cam} makeDefault position={[ox, 30, cz + 0.001]} zoom={zoom} near={0.1} far={100} />
+      <MapControls ref={controls} target={[ox, 0, cz]} enableRotate={false} minZoom={zoom * 0.6} maxZoom={zoom * 6} screenSpacePanning />
+    </>
   );
 }
 
@@ -175,16 +214,27 @@ function WalkRig({ focus }: { focus: SceneProps["focus"] }) {
   return null;
 }
 
-function Labels({ onSelectRoom, hidden }: { onSelectRoom: (id: string) => void; hidden: boolean }) {
+function Labels({ onSelectRoom, mode }: { onSelectRoom: (id: string) => void; mode: Mode }) {
+  const hidden = mode === "caminhar";
+  const plan = mode === "planta";
   return (
     <>
       {rooms.map((r) => (
-        <Html key={r.id} position={[r.label[0], 1.4, r.label[1]]} center zIndexRange={[10, 0]}>
+        <Html key={r.id} position={[r.label[0], plan ? PLAN_CUT + 0.1 : 1.4, r.label[1]]} center zIndexRange={[10, 0]}>
           <button
             onClick={() => onSelectRoom(r.id)}
-            className={`${hidden ? "hidden" : ""} whitespace-nowrap rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-medium text-stone-800 shadow-sm ring-1 ring-stone-900/10 backdrop-blur transition hover:bg-white`}
+            className={`${hidden ? "hidden" : ""} ${
+              plan
+                ? "rounded-md bg-white/90 px-2 py-1 text-center leading-tight shadow-sm ring-1 ring-stone-900/15"
+                : "rounded-full bg-white/85 px-2.5 py-1 shadow-sm ring-1 ring-stone-900/10"
+            } whitespace-nowrap text-[11px] font-medium text-stone-800 backdrop-blur transition hover:bg-white`}
           >
-            {r.name}
+            <span className={plan ? "block text-[10px] font-semibold uppercase tracking-wider" : ""}>{r.name}</span>
+            {plan && (
+              <span className="block text-[10px] font-normal text-stone-500">
+                {r.dims} m · {r.area.toFixed(1).replace(".", ",")} m²
+              </span>
+            )}
           </button>
         </Html>
       ))}
@@ -193,38 +243,49 @@ function Labels({ onSelectRoom, hidden }: { onSelectRoom: (id: string) => void; 
 }
 
 export default function Scene({ mode, cut, night, focus, onSelectRoom }: SceneProps) {
-  const wallHeight = mode === "orbit" && cut ? CUT_HEIGHT : CEILING;
+  const orbit = mode === "perspectiva" || mode === "isometrica" || mode === "cima";
+  const wallHeight = mode === "planta" ? PLAN_CUT : orbit && cut ? CUT_HEIGHT : CEILING;
   const [cx, cz] = CENTER;
+  const bg = night ? "#121722" : mode === "planta" ? "#f4f2ee" : "#e7ebee";
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
       camera={{ position: [cx + 3, 11, cz + 10], fov: 40, near: 0.1, far: 200 }}
-      gl={{ antialias: true }}
+      gl={{ antialias: false, stencil: false }}
       className="touch-none"
     >
-      <color attach="background" args={[night ? "#121722" : "#e7ebee"]} />
-      <fog attach="fog" args={[night ? "#121722" : "#e7ebee", 25, 60]} />
-      <Lights night={night} />
+      <color attach="background" args={[bg]} />
+      {mode !== "planta" && <fog attach="fog" args={[bg, 25, 60]} />}
+      <Lights night={night} plan={mode === "planta"} />
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={night ? 0.3 : 2} position={[0, 5, -5]} scale={[10, 5, 1]} />
         <Lightformer form="rect" intensity={night ? 0.2 : 1} position={[5, 3, 5]} scale={[10, 4, 1]} color="#ffe8cc" />
         <Lightformer form="ring" intensity={night ? 0.2 : 1.5} position={[0, 8, 0]} scale={4} />
       </Environment>
 
-      <CutContext.Provider value={wallHeight}>
-        <Architecture wallHeight={wallHeight} ceiling={mode === "walk"} />
-        <Furniture night={night} />
-      </CutContext.Provider>
+      <NightContext.Provider value={night}>
+        <CutContext.Provider value={wallHeight}>
+          <Architecture wallHeight={wallHeight} ceiling={mode === "caminhar"} />
+          <Furniture />
+        </CutContext.Provider>
+      </NightContext.Provider>
 
       {/* chão externo */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, -0.21, cz]} receiveShadow>
         <circleGeometry args={[30, 64]} />
-        <meshStandardMaterial color={night ? "#1b2029" : "#d9ddd6"} roughness={1} />
+        <meshStandardMaterial color={night ? "#1b2029" : mode === "planta" ? "#f4f2ee" : "#d9ddd6"} roughness={1} />
       </mesh>
 
-      <Labels onSelectRoom={onSelectRoom} hidden={mode !== "orbit"} />
-      {mode === "orbit" ? <OrbitRig focus={focus} /> : <WalkRig focus={focus} />}
+      <Labels onSelectRoom={onSelectRoom} mode={mode} />
+      {orbit && <OrbitRig view={mode} focus={focus} />}
+      {mode === "planta" && <PlanRig focus={focus} />}
+      {mode === "caminhar" && <WalkRig focus={focus} />}
+
+      <EffectComposer multisampling={0} enableNormalPass={false}>
+        <N8AO aoRadius={mode === "caminhar" ? 0.6 : 0.8} distanceFalloff={0.6} intensity={night ? 1.5 : 2.4} halfRes quality="medium" />
+        <SMAA />
+      </EffectComposer>
     </Canvas>
   );
 }

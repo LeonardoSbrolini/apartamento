@@ -59,13 +59,24 @@ function WallMesh({ wall, height }: { wall: Wall; height: number }) {
         const h = p.y1 - p.y0;
         const yc = (p.y0 + p.y1) / 2;
         return (
-          <Box
-            key={i}
-            p={axis === "x" ? [ac, yc, tc] : [tc, yc, ac]}
-            s={axis === "x" ? [len, h, t] : [t, h, len]}
-            c={WALL_COLOR}
-            r={0.95}
-          />
+          <group key={i}>
+            <Box
+              p={axis === "x" ? [ac, yc, tc] : [tc, yc, ac]}
+              s={axis === "x" ? [len, h, t] : [t, h, len]}
+              c={WALL_COLOR}
+              r={0.95}
+            />
+            {/* corte da parede (hachura escura, como na planta) */}
+            {height < CEILING && p.y1 >= height - 0.001 && (
+              <Box
+                p={axis === "x" ? [ac, height + 0.002, tc] : [tc, height + 0.002, ac]}
+                s={axis === "x" ? [len, 0.004, t] : [t, 0.004, len]}
+                c="#45423e"
+                r={0.9}
+                shadow={false}
+              />
+            )}
+          </group>
         );
       })}
       {/* soleira sob a parede (aparece nas portas) */}

@@ -25,12 +25,12 @@ function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="grid grid-flow-col gap-1 rounded-xl bg-stone-900/5 p-1">
+    <div className="grid grid-cols-3 gap-1 rounded-xl bg-stone-900/5 p-1">
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+          className={`rounded-lg px-1.5 py-1.5 text-xs font-medium transition ${
             value === o.value ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"
           }`}
         >
@@ -58,7 +58,7 @@ function HoldButton({ label, onHold }: { label: string; onHold: (on: boolean) =>
 }
 
 export default function Viewer() {
-  const [mode, setMode] = useState<Mode>("orbit");
+  const [mode, setMode] = useState<Mode>("perspectiva");
   const [cut, setCut] = useState(true);
   const [night, setNight] = useState(false);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
@@ -98,13 +98,16 @@ export default function Viewer() {
                 value={mode}
                 onChange={setMode}
                 options={[
-                  { value: "orbit", label: "Maquete 3D" },
-                  { value: "walk", label: "Caminhar" },
+                  { value: "perspectiva", label: "Perspectiva" },
+                  { value: "isometrica", label: "Isométrica" },
+                  { value: "cima", label: "De cima" },
+                  { value: "planta", label: "Planta baixa" },
+                  { value: "caminhar", label: "Caminhar" },
                 ]}
               />
               <div className="grid grid-cols-2 gap-2">
                 <button
-                  disabled={mode === "walk"}
+                  disabled={mode === "caminhar" || mode === "planta"}
                   onClick={() => setCut((c) => !c)}
                   className="rounded-lg bg-stone-900/5 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-900/10 disabled:opacity-40"
                 >
@@ -143,13 +146,15 @@ export default function Viewer() {
 
       {/* dicas */}
       <div className="pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 rounded-full bg-stone-900/75 px-4 py-2 text-xs text-white backdrop-blur sm:block">
-        {mode === "orbit"
-          ? "Arraste para girar · role para aproximar · botão direito para mover · clique num ambiente para ir até ele"
-          : "Clique na cena para olhar com o mouse · W A S D ou setas para andar · Shift corre · Esc solta o mouse"}
+        {mode === "caminhar"
+          ? "Clique na cena para olhar com o mouse · W A S D ou setas para andar · Shift corre · Esc solta o mouse"
+          : mode === "planta"
+            ? "Arraste para mover · role para aproximar · clique num ambiente para ampliar"
+            : "Arraste para girar · role para aproximar · botão direito para mover · clique num ambiente para ir até ele"}
       </div>
 
       {/* controles de toque no modo caminhar */}
-      {mode === "walk" && (
+      {mode === "caminhar" && (
         <div className="absolute bottom-4 right-4 grid grid-cols-3 gap-2 sm:hidden">
           <span />
           <HoldButton label="▲" onHold={(on) => (walkInput.forward = on ? 1 : 0)} />
