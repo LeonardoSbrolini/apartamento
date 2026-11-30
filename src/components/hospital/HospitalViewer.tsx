@@ -20,6 +20,7 @@ const MODES: { value: HMode; label: string }[] = [
   { value: "isometrica", label: "Isométrica" },
   { value: "cima", label: "De cima" },
   { value: "planta", label: "Planta baixa" },
+  { value: "sala", label: "Sala mobiliada" },
 ];
 
 export default function HospitalViewer() {
@@ -44,7 +45,10 @@ export default function HospitalViewer() {
           {MODES.map((o) => (
             <button
               key={o.value}
-              onClick={() => setMode(o.value)}
+              onClick={() => {
+                setMode(o.value);
+                if (o.value === "sala") setCut(true);
+              }}
               className={`rounded-lg px-1.5 py-1.5 text-xs font-medium transition ${
                 mode === o.value ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"
               }`}
