@@ -112,7 +112,7 @@ export const hospitalWalls: HWall[] = [
   // copa / depósito / lanchonete
   ...h(311, 320, 362),
   ...v(362, 311, 362, [[340, 358]]),
-  ...h(362, 320, 362),
+  ...h(362, 320, 386, [[365, 384]]), // porta da sala (corredor ao lado do depósito)
   // parede entre a copa/depósito e a lanchonete (balcão da planta)
   ...v(386, 243, 362),
 

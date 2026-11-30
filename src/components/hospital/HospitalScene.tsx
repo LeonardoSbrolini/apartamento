@@ -99,7 +99,7 @@ const PRESETS: Record<"perspectiva" | "isometrica" | "cima" | "sala", (cx: numbe
   perspectiva: (cx, cz) => [cx + 4, 30, cz + 38, cx, 0, cz + 1],
   isometrica: (cx, cz) => [cx + 28, 30, cz + 28, cx, 0, cz],
   cima: (cx, cz) => [cx, 52, cz + 0.001, cx, 0, cz],
-  sala: () => [20.6, 6.2, 17.6, 16.2, 0.5, 12.6],
+  sala: () => [11.6, 6.6, 15.6, 16.4, 0.4, 13.0],
 };
 
 function OrbitRig({ view }: { view: "perspectiva" | "isometrica" | "cima" | "sala" }) {
@@ -183,7 +183,7 @@ export default function HospitalScene({ mode, cut, labels }: { mode: HMode; cut:
         <WallBox key={i} w={w} height={height} showCap={height < H_CEILING} />
       ))}
       <Pillars height={height} />
-      <HospitalFurniture />
+      <HospitalFurniture wallHeight={height} />
       {labels && <Labels plan={plan} />}
 
       {/* chão externo */}
