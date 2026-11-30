@@ -59,3 +59,12 @@ As medidas internas seguem as cotas da planta:
 Estimado a partir da imagem (sem cota): espessura das paredes (10 cm internas, 15 cm externas),
 posição e largura exatas de portas e janelas, pé-direito (2,60 m), altura de peitoris e a área de
 cada ambiente. A decoração é original, inspirada na distribuição de móveis da planta.
+
+## Hospital (só paredes) · `/hospital`
+
+Modelo 3D só com paredes e pilares de um hospital, traçado sobre a planta detalhada enviada. Abra
+`http://localhost:3000/hospital`. Vistas *Perspectiva*, *Isométrica*, *De cima* e *Planta baixa*;
+botões para cortar as paredes a 1,20 m ou mostrar o pé-direito inteiro (3,00 m) e para mostrar os
+nomes dos ambientes. A escala foi tirada das áreas escritas na planta (1 px ≈ 0,046 m, bloco de
+≈ 21,5 × 35 m). Toda a geometria está em `src/lib/hospital-plan.ts`; a cena em
+`src/components/hospital/`.
