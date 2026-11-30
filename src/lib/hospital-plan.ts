@@ -111,7 +111,7 @@ export const hospitalWalls: HWall[] = [
 
   // copa / depósito / lanchonete
   ...h(311, 320, 362),
-  ...v(362, 311, 362, [[340, 358]]),
+  ...v(362, 311, 362, [[314, 331]]), // porta do estoque
   ...h(362, 320, 386, [[365, 384]]), // porta da sala (corredor ao lado do depósito)
   // parede entre a copa/depósito e a lanchonete (balcão da planta)
   ...v(386, 243, 362),
@@ -189,7 +189,7 @@ export const hospitalRooms: HRoom[] = [
   room("Reuniões", 60, 265),
   room("Espera pré-internação", 240, 260),
   room("Copa", 350, 280),
-  room("Depósito", 341, 337),
+  room("Estoque", 341, 337),
   room("Lanchonete", 432, 300),
   room("Recepção / Protocolo", 84, 388),
   room("Hall", 240, 388),
